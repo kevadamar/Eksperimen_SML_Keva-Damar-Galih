@@ -1,0 +1,42 @@
+name: Preprocessing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "namadataset_raw/**"
+      - "preprocessing/automate_Keva-Damar-Galih.py"
+      - ".github/workflows/preprocessing.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+
+      - name: Install dependencies
+        run: pip install pandas scikit-learn
+
+      - name: Run preprocessing
+        run: python preprocessing/automate_Keva-Damar-Galih.py
+
+      - name: Upload preprocessed dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: namadataset_preprocessing
+          path: preprocessing/namadataset_preprocessing/
+
+      - name: Commit preprocessed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preprocessing/namadataset_preprocessing/
+          git diff --staged --quiet || (git commit -m "Update preprocessed dataset" && git push)
